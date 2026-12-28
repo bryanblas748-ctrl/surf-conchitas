@@ -1,8 +1,3 @@
-# Código completo: index.html
-
-Copia todo el bloque de abajo y pégalo en tu archivo `index.html`.
-
-````html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -151,12 +146,6 @@ button,a{transition:transform .15s,background-color .2s,opacity .2s,border-color
 <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-50">Parte copiado, pégalo en el grupo</div>
 
 <script>
-/* ============ REPORTE MANUAL DE LA CREW ============
-   Edita esto cuando vayas al agua. "at" = fecha y hora de Lima (ISO). Se muestra solo si tiene menos de 12 h.
-   Ejemplo: conchitas: { at: "2026-11-23T07:30", by: "Tito", text: "1.2 m, limpio, marea baja, bien parejo" } */
-/* ============ REPORTES DE LA CREW (Google Forms + Sheets) ============
-   SHEET_CSV: link CSV publicado de tu hoja de respuestas. FORM_URL: link del formulario.
-   Columnas de la hoja, en este orden: Marca temporal | Spot | Altura (m) | Calidad | Comentario | Quién */
 const SHEET_CSV = "";
 const FORM_URL = "";
 const MANUAL = {
@@ -165,10 +154,6 @@ const MANUAL = {
   sanjuan: null
 };
 
-/* ============ SPOTS ============
-   factor: estimación referencial de la altura vs. el modelo (ajústalo con tus observaciones).
-   swell: ventana de dirección útil en grados. [0,360] = acepta cualquier dirección (norte, noroeste, sur, suroeste). Cuando sepas qué dirección funciona en cada spot, acota aquí, por ejemplo [270,360] para noroeste-norte. off: rango de viento terral (offshore).
-   minP: período mínimo para que funcione. minH: altura mínima en m. maxWind: viento máximo tolerable. */
 const SPOTS = {
   conchitas:{name:"Las Conchitas",ac:"#38bdf8",img:"img/conchitas.jpg",sub:"Point break • Derechas • Ancón",tag:"DERECHA • POINT",lat:-11.77,lon:-77.21,factor:1.0,swell:[0,360],ideal:[[202,370]],off:[30,120],minP:12,minH:0.8,maxWind:18,
     tip:"Le pega mejor swell noroeste, oeste y suroeste."},
@@ -204,7 +189,6 @@ const fmtHour=h=>h===12?'12 PM':h<12?`${h} AM`:`${h-12} PM`;
 const limaHour=()=>parseInt(new Date().toLocaleString('en-US',{timeZone:'America/Lima',hour:'numeric',hour12:false}),10)%24;
 const limaDate=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'});
 
-/* ============ EVALUACIÓN ============ */
 function evaluate(x,key){
   const s=SPOTS[key];
   const inWindow=x.swD===null||inRange(x.swD,s.swell);
@@ -212,7 +196,6 @@ function evaluate(x,key){
   const clean=offshore||x.wind<=12;
   if(!inWindow||x.swH<s.minH*0.7||x.swP<s.minP-3)
     return{lvl:3,label:"Sin swell útil",c:"Hoy el swell no entra bien a este spot. Plan B: otro spot o a esperar."};
-  // ideal: swell que mejor entra al spot (oeste a norte). Fuera de eso, solo es "Bueno" con período largo.
   const ideal=!s.ideal||x.swD===null||s.ideal.some(r=>inRange(x.swD,r)||inRange(x.swD+360,r));
   const tideOk=!s.tideMid||x.tn===undefined||x.tn===null||(x.tn>=0.25&&x.tn<=0.75);
   if(x.swP>=s.minP+1&&x.swH>=s.minH&&clean&&tideOk&&(ideal||x.swP>=s.minP+3))
@@ -222,7 +205,6 @@ function evaluate(x,key){
   return{lvl:2,label:"Malo",c:"Viento o período en contra, mar desordenado. Mejor esperar otra ventana."};
 }
 
-/* ============ DATOS ============ */
 async function load(){
   const my=++reqId, key=spotKey, s=SPOTS[key];
   $('spin').classList.add('animate-spin');
@@ -303,7 +285,6 @@ function parseCSV(t){
   if(f||row.length){row.push(f);rows.push(row)}
   return rows;
 }
-/* Factor real = mediana de (altura que reportó la crew / altura cruda del modelo). Necesita 5+ reportes. */
 function calibrate(key,m,hist){
   const s=SPOTS[key], r=[];
   reports.filter(x=>x.spot===key&&x.h!==null).forEach(x=>{
@@ -316,7 +297,6 @@ function calibrate(key,m,hist){
 }
 function setStatus(t,c){const e=$('status');e.textContent=t;e.className=`text-[11px] font-semibold uppercase tracking-wider ${c}`}
 
-/* ============ UI ============ */
 function renderNav(){
   $('nav').innerHTML=Object.entries(SPOTS).map(([k,s])=>
     `<button onclick="selectSpot('${k}')" class="py-2.5 px-2 rounded-xl text-xs lg:text-sm font-bold transition ${k===spotKey?'text-slate-950':'text-slate-400 hover:text-white'}" style="${k===spotKey?'background:'+SPOTS[k].ac:''}">${k==='sanjuan'?'San Juan':s.name}</button>`).join('');
@@ -452,33 +432,52 @@ function renderAcc(){
       </div>`}).join('');
     const open=false;
     return `<div class="rounded-2xl bg-[#101724] border border-slate-800 overflow-hidden">
-      <button onclick="toggle(${i})" class="w-full flex items-center justify-between p-4 text-left">
-        <div><div class="fd font-bold text-sm text-white">${dayName(day.date,i)}</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Máx ${max}m • ${w.em} ${w.label} (hasta ${w.max} km/h)${w.calm?' • Calmo: '+w.calm:''}</div></div>
-        <svg id="i${i}" class="w-4 h-4 text-slate-400 transition-transform ${open?'rotate-180':''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      <button onclick="toggle(${i})" class="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-slate-900/60">
+        <div>
+          <div class="text-sm font-bold text-white">${dayName(day.date,i)}</div>
+          <div class="text-[11px] text-slate-400">Máx ${max}m • ${w.em} ${w.max} km/h</div>
+        </div>
+        <svg id="i${i}" class="w-5 h-5 text-slate-400 transition-transform ${open?'rotate-180':''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
       </button>
-      <div id="c${i}" class="acc ${open?'open':''} border-t border-slate-800 bg-[#0b101b]">
-        <div class="grid grid-cols-12 px-4 py-2 text-[10px] font-bold uppercase text-slate-500 bg-slate-900/70"><div class="col-span-2">Hora</div><div class="col-span-3">Swell</div><div class="col-span-3">Viento</div><div class="col-span-4 text-right">Estado</div></div>
-        ${rows}
-      </div></div>`;
+      <div id="c${i}" class="acc ${open?'open':''}">${rows}</div>
+    </div>`;
   }).join('');
 }
+
 function render(){
-  // abre en el turno actual si hoy aún queda algo
-  const h=limaHour();
-  const idx=SHIFTS.findIndex(s=>s.h.includes(h));
-  if(days[0]&&days[0].date===limaDate()&&idx>=0&&!render.done){shiftIdx=idx;render.done=true}
-  header(); card_(); renderAcc(); renderStrip(); showPeak();
+  header();
+  card_();
+  renderStrip();
+  renderAcc();
+  showPeak();
+  if(FORM_URL){
+    const a=$('formLink');
+    if(a){ a.href=FORM_URL; a.classList.remove('hidden'); }
+  }
 }
+
 function share(){
   const s=SPOTS[spotKey];
-  const txt=`🏄 *ANCÓN SWELL CREW*\n📍 ${s.name} (${s.tag})\n⏰ ${$('shiftLabel').textContent}\n🌊 Swell ${$('mH').textContent}m | ${$('mP').textContent} | Viento ${$('mW').textContent} km/h\n✅ ${$('cond').textContent.trim()}\n(Pronóstico de modelo, verifica el mar)\n\n${location.href}`;
-  if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
-  const t=$('toast'); t.classList.remove('opacity-0'); setTimeout(()=>t.classList.add('opacity-0'),2500);
-  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+  const h=days[0]?.hours?.filter(x=>SHIFTS[shiftIdx].h.includes(x.h))||[];
+  const maxH=h.length?Math.max(...h.map(x=>x.swH)).toFixed(1):'--';
+  const txt=`🌊 *${s.name}* (${SHIFTS[shiftIdx].l})\nSwell máx: ${maxH} m\n${location.href}`;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).catch(()=>{});
+  }
+  const t=$('toast');
+  if(t){
+    t.textContent='Parte copiado, pégalo en el grupo';
+    t.classList.remove('opacity-0');
+    setTimeout(()=>t.classList.add('opacity-0'),2500);
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank','noopener');
 }
-document.addEventListener('DOMContentLoaded',()=>{renderNav();header();card_();layerBtns();updateMap();if(FORM_URL){$('formLink').href=FORM_URL;$('formLink').classList.remove('hidden')}load()});
+
+renderNav();
+layerBtns();
+header();
+updateMap();
+load();
 </script>
 </body>
 </html>
-````
