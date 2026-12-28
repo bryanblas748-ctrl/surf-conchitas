@@ -1,3 +1,8 @@
+# Código completo: index.html
+
+Copia todo el bloque de abajo y pégalo en tu archivo `index.html`.
+
+````html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -36,6 +41,9 @@ button,a{transition:transform .15s,background-color .2s,opacity .2s,border-color
 <div class="wrap max-w-md mx-auto px-4 pt-6">
 
 <div class="relative overflow-hidden rounded-3xl mb-4 border border-white/10" style="background:linear-gradient(180deg,#0e4a68 0%,#f59e0b 135%)">
+  <img id="heroImg" alt="Foto de la playa" class="absolute inset-0 w-full h-full object-cover hidden" decoding="async" onload="this.classList.remove('hidden');$('heroShade').classList.remove('hidden')" onerror="this.classList.add('hidden');$('heroShade').classList.add('hidden')">
+  <video id="heroVid" class="absolute inset-0 w-full h-full object-cover hidden" muted loop playsinline preload="none" aria-hidden="true" onplaying="this.classList.remove('hidden');$('heroShade').classList.remove('hidden')" onerror="this.classList.add('hidden')"></video>
+  <div id="heroShade" class="absolute inset-0 hidden" style="background:linear-gradient(180deg,rgba(6,17,28,.55),rgba(6,17,28,.12) 60%,rgba(6,17,28,.5))"></div>
   <svg viewBox="0 0 400 130" class="w-full block" style="min-height:110px" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <circle cx="310" cy="78" r="46" fill="#fbbf24" opacity=".25"/><circle cx="310" cy="78" r="30" fill="#fde68a"/>
     <path d="M0 88 Q50 80 100 88 T200 88 T300 88 T400 88 V130 H0Z" fill="#0b3a55"/>
@@ -162,11 +170,11 @@ const MANUAL = {
    swell: ventana de dirección útil en grados. [0,360] = acepta cualquier dirección (norte, noroeste, sur, suroeste). Cuando sepas qué dirección funciona en cada spot, acota aquí, por ejemplo [270,360] para noroeste-norte. off: rango de viento terral (offshore).
    minP: período mínimo para que funcione. minH: altura mínima en m. maxWind: viento máximo tolerable. */
 const SPOTS = {
-  conchitas:{name:"Las Conchitas",ac:"#38bdf8",sub:"Point break • Derechas • Ancón",tag:"DERECHA • POINT",lat:-11.77,lon:-77.21,factor:1.0,swell:[0,360],ideal:[[202,370]],off:[30,120],minP:12,minH:0.8,maxWind:18,
+  conchitas:{name:"Las Conchitas",ac:"#38bdf8",img:"img/conchitas.jpg",sub:"Point break • Derechas • Ancón",tag:"DERECHA • POINT",lat:-11.77,lon:-77.21,factor:1.0,swell:[0,360],ideal:[[202,370]],off:[30,120],minP:12,minH:0.8,maxWind:18,
     tip:"Le pega mejor swell noroeste, oeste y suroeste."},
-  rocas:{name:"Las Rocas",ac:"#2dd4bf",sub:"Reef • Izquierdas • Ancón",tag:"IZQUIERDA • REEF",lat:-11.78,lon:-77.22,factor:1.15,swell:[0,360],off:[30,120],minP:13,minH:1.0,maxWind:18,
+  rocas:{name:"Las Rocas",ac:"#2dd4bf",img:"img/rocas.jpg",sub:"Reef • Izquierdas • Ancón",tag:"IZQUIERDA • REEF",lat:-11.78,lon:-77.22,factor:1.15,swell:[0,360],off:[30,120],minP:13,minH:1.0,maxWind:18,
     tip:"Fondo de roca, ojo con la marea baja."},
-  sanjuan:{name:"Playa San Juan",ac:"#fb923c",sub:"Pasamayo • Izq. y der. • Pesada",tag:"IZQ & DER • BOMBAS",lat:-11.62,lon:-77.27,factor:1.35,swell:[0,360],off:[40,130],minP:13,minH:1.3,maxWind:20,
+  sanjuan:{name:"Playa San Juan",ac:"#fb923c",img:"img/sanjuan.jpg",vid:"img/sanjuan.mp4",sub:"Pasamayo • Izq. y der. • Pesada",tag:"IZQ & DER • BOMBAS",lat:-11.62,lon:-77.27,factor:1.35,swell:[0,360],off:[40,130],minP:13,minH:1.3,maxWind:20,
     tip:"Corriente fuerte. Solo con experiencia y acompañado."}
 };
 const SHIFTS = [
@@ -332,7 +340,15 @@ function updateMap(){
 function selectSpot(k){spotKey=k;renderNav();header();days=[];updateMap();load()}
 function header(){
   const s=SPOTS[spotKey];
-  $('spotTitle').textContent=s.name; $('tag').textContent=s.tag; document.documentElement.style.setProperty('--ac',s.ac);
+  $('spotTitle').textContent=s.name; $('tag').textContent=s.tag; document.documentElement.style.setProperty('--ac',s.ac); const im=$('heroImg'); if(im&&im.getAttribute('src')!==s.img) im.src=s.img;
+  const vd=$('heroVid');
+  if(vd){
+    if(s.vid&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      vd.muted=true;
+      if(vd.getAttribute('src')!==s.vid) vd.src=s.vid;
+      const pr=vd.play(); if(pr&&pr.catch) pr.catch(()=>{});
+    }else{ vd.pause(); vd.classList.add('hidden'); }
+  }
   let now='';
   if(days[0]&&days[0].date===limaDate()){
     const h=limaHour(), x=days[0].hours.reduce((b,c)=>Math.abs(c.h-h)<Math.abs(b.h-h)?c:b);
@@ -465,3 +481,4 @@ document.addEventListener('DOMContentLoaded',()=>{renderNav();header();card_();l
 </script>
 </body>
 </html>
+````
